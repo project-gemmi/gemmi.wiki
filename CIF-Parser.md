@@ -27,12 +27,14 @@ The same goes for DDLm/dREL.
 
 Additionally:
 
-* names and lines can have any length (like in STAR),
+* names and lines can have any length like in STAR
+  (the CIF imposes the limit of 2048 characters, but some mmCIF files
+  from PDB exceed it -- 3j3q.cif has two lines >4000),
 * unquoted strings cannot start with keywords (STAR spec is ambiguous
   about this -- see
   [StarTools doc](http://www.globalphasing.com/startools/) for details)
 
-We plan to add support for:
+Not supported (yet):
 
 * the line wrapping convention (EOL;\EOL)
 
@@ -98,6 +100,8 @@ The API is yet to be properly documented.
 
 ## How to use it from Python
 
+Python bindings use [pybind11](https://github.com/pybind/pybind11).
+
 Example (says hello to each element found in mmCIF):
 
     import sys
@@ -133,6 +137,24 @@ This part of the Gemmi library is accompanied by two utilities:
 * a CIF-to-JSON converter -- useful for testing the parser.
   Similar converters are included in cod-tools and in JMol.
 
+## Performance
+
+We owe the good performance to the excellent [PEGTL](https://github.com/taocpp/PEGTL/) project.
+
+In my testing (with GCC 5 and Clang 3.8) Gemmi CIF parser is
+3x faster than cif_api (`validate -f` vs `cif2_syncheck -f`),
+which in turn [is reported](https://doi.org/10.1107/S1600576715021883)
+to be several times faster than iotbx.cif (ucif).
+
+On the other hand the ChimeraX readcif library
+(which is not publicly available?) is likely faster than Gemmi.
+[This benchmark](http://www.cgl.ucsf.edu/chimerax/docs/devel/core/atomic/readcif_cpp/docs/compare.html)
+reports that readcif run in the "tokenized" mode reads
+3j3q.cif (250MB) in 1.8 sec (20x faster than cifparse-obj and ucif).
+On my computer (with similar spec) Gemmi parses the same file in <2s in the validation-only mode,
+but in >4s when copying all the strings into a DOM structure.
+Doing the same what that benchmark does should be somewhere between 2 and 4s.
+It's not a rigorous comparison but readcif seems to be faster.
 
 ## Design rationale
 
