@@ -156,6 +156,11 @@ but in >4s when copying all the strings into a DOM structure.
 Doing the same what that benchmark does should be somewhere between 2 and 4s.
 It's not a rigorous comparison but readcif seems to be faster.
 
+Final notes:
+* while it may be surprising that the differences between programs are more than 10x,
+  it is the same with [JSON parsers](https://github.com/miloyip/nativejson-benchmark),
+* and it hardly ever matters.
+
 ## Design rationale
 
 ### Parser
